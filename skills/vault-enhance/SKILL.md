@@ -142,6 +142,11 @@ Low-confidence items go to `Watchlist`, never into a numbered section.
   note types. Never propose a tag that matches a project or area name, a folder name, a
   `type` value, or a note title. Flag existing project-name tags for removal, suggesting
   topic tags from the note's content instead.
+- **No technical tags.** Tags describe topics and themes, not technologies, programming languages,
+  libraries, databases, tools, commands, or implementation details (for example `sqlite`, `rust`,
+  `fts5`, `json`). Never propose a tag that names a technology or technical detail, and flag
+  existing ones for removal; the technology belongs in the note body, as a wikilink to its tool
+  note, or in the note's `type`, not in `tags`.
 
 ### 5. Template & pattern improvements
 
