@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vault Enhance"
+  short_description: "Read-only vault audit for note, link, tag, and pattern improvements."
+policy:
+  allow_implicit_invocation: false
