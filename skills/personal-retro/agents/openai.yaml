@@ -1,0 +1,5 @@
+interface:
+  display_name: "Personal Retro"
+  short_description: "Nightly retrospective on personal agent sessions."
+policy:
+  allow_implicit_invocation: false
