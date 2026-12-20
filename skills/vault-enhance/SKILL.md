@@ -138,6 +138,10 @@ Low-confidence items go to `Watchlist`, never into a numbered section.
 - **Missing tags.** Notes with `tags: []` or no tags; notes missing an existing tag clearly
   supported by their title, headings, or recurring content. Prefer suggesting existing tags;
   propose a new tag only when the theme already recurs in ≥3 notes.
+- **No project names.** Tags describe cross-cutting topics, not projects, areas, folders, or
+  note types. Never propose a tag that matches a project or area name, a folder name, a
+  `type` value, or a note title. Flag existing project-name tags for removal, suggesting
+  topic tags from the note's content instead.
 
 ### 5. Template & pattern improvements
 
