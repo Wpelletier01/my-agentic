@@ -16,6 +16,21 @@ find "$VAULT" -name '*.md' \
 Include `04 - Archives/` and template files only in the title/alias lookup used to resolve
 links. Exclude `00 - Templates/`, `AGENTS.md`, and `INDEX.md` as finding subjects.
 
+## Link lint via PersonalMCP
+
+Call `notes.lint_links` (MCP tool `notes_lint_links`) first for link checking:
+
+- Omit `path` to check the whole vault; pass a vault-relative Markdown file or folder to scope a
+  check. It is read-only and runs Lychee inside Nextcloud with `--include-wikilinks` and
+  `md,mdx` fallbacks.
+- Output: `path`, `ok`, `exit_code`, `total`, `unique`, `successful`, `errors`, `timeouts`, and
+  `issues[]` where each issue has `file`, `url`, `message`, `line`, `column`, and `kind`.
+- Use `issues` with `kind` link error for broken internal targets and broken external URLs.
+  Use `timeouts` / `kind` timeout for `Watchlist`, not as confirmed breakage.
+- If the tool returns `not_configured` or `unavailable` (for example local `--notes-dir` mode
+  has no Nextcloud LycheeLint API), fall back to local wikilink resolution for internal links
+  and record the fallback in the report's `Assumptions` line. Do not manually fetch every URL.
+
 ## Link extraction
 
 ```bash

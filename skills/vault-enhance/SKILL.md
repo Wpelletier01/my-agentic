@@ -27,8 +27,10 @@ changes with evidence; you never apply them.
   open only the notes needed to verify candidates. Never dump whole notes or large tool outputs
   into the report.
 - **Prefer tools.** Use PersonalMCP `notes.*` tools when available (`notes.stats`, `notes.tags`,
-  `notes.list`, `notes.search`, `notes.read`, `notes.links`, `notes.backlinks`). Use the read-only
-  shell recipe in `references/scan.md` for whole-vault scans the tools do not expose.
+  `notes.list`, `notes.search`, `notes.read`, `notes.links`, `notes.backlinks`,
+  `notes.lint_links`). Use `notes.lint_links` as the first source for broken links, broken
+  external URLs, and link timeouts, and use the read-only shell recipe in `references/scan.md`
+  for whole-vault scans the tools do not expose.
 
 ### Scope
 
@@ -60,14 +62,20 @@ Low-confidence items go to `Watchlist`, never into a numbered section.
 1. **Snapshot the vault.**
    - Resolve the vault path and confirm it exists. If it is missing or unreadable, print one
      diagnostic line naming the path and stop.
+   - Run `notes.lint_links` on the whole vault (omit `path`) and keep its totals plus each issue
+     (`file`, `url`, `message`, `line`, `column`, `kind`). If it returns `not_configured` or
+     `unavailable`, fall back to local wikilink resolution for internal links and note the
+     fallback in `Assumptions`; external link checks are then skipped, not assumed passing.
    - Collect for every note outside `00 - Templates/`: vault-relative path, folder, frontmatter
      (`title`, `aliases`, `type`, `tags`, `status`, `created_at`, `updated_at`), headings, word
      and line counts, outgoing wikilink targets and whether each resolves, inbound link count,
-     and template presence (`00 - Templates/**/TEMPLATE.md` frontmatter `type`).
+     and template presence (`00 - Templates/**/TEMPLATE.md` frontmatter `type`, or
+     `notes.templates` / `notes.template`).
    - Build lookup tables: normalized title/alias → note, path → note, tag → note list, type →
      note list.
-   - Completion: every non-excluded note has a snapshot record and every wikilink resolves to a
-     note or is recorded as broken.
+   - Completion: every non-excluded note has a snapshot record, every wikilink resolves to a
+     note or is recorded as broken, and `notes.lint_links` results are attached or its fallback
+     noted.
 
 2. **Generate candidates for all nine categories** using the detection guide below. Generate
    from the snapshot first; do not read full note bodies yet except where a rule says so.
@@ -89,8 +97,10 @@ Low-confidence items go to `Watchlist`, never into a numbered section.
 
 ### 1. Missing notes
 
-- **Broken wikilinks.** Any `[[target]]` that resolves to no note (grouped by normalized target).
-  This is the strongest signal: high confidence.
+- **Broken wikilinks.** Any `[[target]]` that resolves to no note (grouped by normalized target),
+  taking unresolved internal targets from `notes.lint_links` issues where present. This is the
+  strongest signal: high confidence. Place each issue at its reported `file`, `line`, and
+  `column`.
 - **Acronyms.** Tokens matching a 2–6 character all-caps form (letters and optional digits, e.g.
   `MCP`, `FTS5`, `DDD`) appearing in ≥2 distinct notes, with no matching note title or alias, and
   not code, file extensions, dates, or ordinary abbreviations. Pick up an inline expansion when
@@ -112,6 +122,10 @@ Low-confidence items go to `Watchlist`, never into a numbered section.
   case-insensitively on word boundaries. Skip generic or very short titles (single common word or
   under 4 characters unless it is an established acronym), self-references, and pairs already
   linked in that direction. Cap 10 suggestions per source note.
+- **Broken links from lint.** Every `notes.lint_links` issue with `kind` link error on an
+  external URL: report `file`, `line`, `column`, `url`, and `message`, and propose correcting,
+  replacing, or removing the link. Treat `kind` timeout as a `Watchlist` item, not a broken link.
+  Never re-fetch every URL by hand to reproduce lint results.
 - **Ambiguous links.** A title or alias shared by two notes, or a wikilink whose target is not
   unique — report the collision and the disambiguated link to use.
 - Use the vault's preferred link form: `[[<vault-relative path>|<Title>]]`.
@@ -251,6 +265,8 @@ Assumptions: <only if any>
 
 - → [[<Target Note>]] — "<up to 120-char snippet>" · P2 · medium
 - Action: add `[[<Target Note>|<Title>]]` in `<section>`
+- Broken link: `<url>` — `<file>:<line>:<column>` "<lint message>" · P1 · high
+- Action: correct/replace/remove the link
 
 ## 3. Orphan notes (N)
 
