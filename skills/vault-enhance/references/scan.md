@@ -64,3 +64,30 @@ read-only Python/shell pass instead of line-based regex on everything.
 
 Use `notes.read` or a plain file read for the few candidate notes. Never bulk-load every note
 into context. Keep evidence snippets to ≤120 characters and never copy secrets.
+
+## Citation checks
+
+```bash
+# Inline reference markers and footnote refs
+rg -n -o '\[[A-Z]{1,3}[0-9]+\]|\[\^[^]]+\]' "$VAULT" -g '*.md'
+
+# Source / reference / evidence / citations sections
+rg -n '^#{1,6} .*\b(Sources?|References?|Evidence|Citations?)\b' "$VAULT" -g '*.md'
+
+# Candidate locators (URLs, DOI, ISBN); notes.lint_links checks reachability
+rg -n 'https?://|\bdoi:|\bISBN\b' "$VAULT" -g '*.md'
+```
+
+- Strip frontmatter, fenced code, inline code, URLs, and existing wikilinks before scanning
+  markers or claims.
+- Per note, collect marker IDs and compare them with definitions in its source section or
+  footnote definitions. Report markers with no definition and duplicate definitions as high
+  confidence; report definitions unused by any marker as P3 only when the note uses markers.
+- Extract candidate statistics/quotes line by line (no bulk loads): flag only concrete unsourced
+  percentages, counts, prices, benchmarks, dated facts, or attributed quotes that have no
+  adjacent citation/link and no matching source entry. Skip the note's own measurements,
+  clearly approximate estimates, plans/opinions, and common knowledge. Quote ≤120 characters.
+- For external-source notes (`03 - External Sources/` types), check that the note has a locator
+  the template/majority expects: URL, DOI/ISBN, linked note/attachment, or author/publication
+  and date. Do not fetch URLs.
+- Report every count from the full scan; never sample or extrapolate a statistic.
